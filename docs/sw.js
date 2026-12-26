@@ -1,10 +1,11 @@
 // Opens without a signal. Online, the newest files always win, so publishing
 // an update never needs a version bump here.
-const CACHE = 'duncan-v1';
+const CACHE = 'duncan-v2';
 const FILES = [
   './', './styles.css', './config.js', './manifest.webmanifest',
   './js/app.js', './js/logic.js', './js/store.js', './js/charts.js',
   './vendor/firebase/firebase-app.js', './vendor/firebase/firebase-auth.js', './vendor/firebase/firebase-firestore.js',
+  './art/calm.webp', './art/now.webp', './art/sleep.webp', './art/portrait.webp',
   './icons/icon-180.png', './icons/icon-192.png',
 ];
 

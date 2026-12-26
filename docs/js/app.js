@@ -28,21 +28,14 @@ const dateLabel = (ms) => {
 const longDay = (key) => new Date(L.keyToMs(key)).toLocaleDateString('en-US', { weekday: 'long' });
 const localInput = (ms) => `${L.dayKey(ms)}T${new Date(ms).toTimeString().slice(0, 5)}`;
 
-// ---------- Duncan's face ----------
-const face = (mood) => {
-  const eyes = mood === 'sleep'
-    ? '<path d="M33 50q5 4 10 0M57 50q5 4 10 0" stroke="#f6efe8" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
-    : `<circle cx="38" cy="49" r="${mood === 'now' ? 5.4 : 4.4}" fill="#f6efe8"/><circle cx="62" cy="49" r="${mood === 'now' ? 5.4 : 4.4}" fill="#f6efe8"/><circle cx="38.6" cy="49.4" r="2.8" fill="#0d0b0a"/><circle cx="62.6" cy="49.4" r="2.8" fill="#0d0b0a"/>`;
-  const lift = mood === 'now' ? -3 : 0;
-  return `<svg class="face" viewBox="0 0 100 100" aria-hidden="true">
-    <path d="M22 26Q8 30 8 54q0 12 8 12 9 0 12-22zM78 26q14 4 14 28 0 12-8 12-9 0-12-22z" fill="#2b2421"/>
-    <path d="M50 14c-22 0-32 14-32 33 0 22 12 41 32 41s32-19 32-41c0-19-10-33-32-33z" fill="#3a312c"/>
-    <path d="M50 58c-13 0-21 6-21 15 0 9 9 15 21 15s21-6 21-15c0-9-8-15-21-15z" fill="#c67a3c"/>
-    <ellipse cx="38" cy="${37 + lift}" rx="5.4" ry="3.8" fill="#c67a3c"/><ellipse cx="62" cy="${37 + lift}" rx="5.4" ry="3.8" fill="#c67a3c"/>
-    ${eyes}<path d="M42 61h16q2 0 1 3-3 7-9 7t-9-7q-1-3 1-3z" fill="#0d0b0a"/>
-    <path d="M50 71v5m-8 1q4 4 8-1 4 5 8 1" stroke="#0d0b0a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-    ${mood === 'now' ? '<path d="M46 79h8v5q0 4-4 4t-4-4z" fill="#e88a8a"/>' : ''}</svg>`;
+// ---------- pictures (painted by art/paint.mjs) ----------
+const SCENES = {
+  calm: 'Duncan sitting on the lawn by a picket fence',
+  now: 'Duncan at the open door, holding his leash',
+  sleep: 'Duncan asleep on the rug at night',
 };
+const scene = (k) => `<div class="plate"><img src="./art/${k}.webp" width="1200" height="640" alt="${SCENES[k]}" decoding="sync"></div>`;
+const portrait = '<img class="portrait" src="./art/portrait.webp" width="320" height="320" alt="">';
 
 // ---------- views ----------
 // The page can briefly report no width while hidden or rotating.
@@ -70,10 +63,10 @@ function hero(now) {
   }
   const mine = d.who && d.who === meId;
   return `<section class="hero ${mood === 'now' ? 'due' : ''}">
-    <div class="hero-top"><div><p class="small">${small}</p><p class="big">${big}</p></div>${face(mood)}</div>
-    <p class="sub">${sub}</p>
+    ${scene(mood)}
+    <div class="caption"><p class="small">${small}</p><p class="big">${big}</p><p class="sub">${sub}</p></div>
     <div class="duty"><p>${d.who ? `<b>${mine ? 'You have' : `${esc(nameOf(d.who))} has`} Duncan</b>` : '<b>Nobody has Duncan</b>'}<br><span>${d.block.label} turn, until ${L.fmtTime(d.block.to)}</span></p>
-      ${mine ? '<button class="btn light" data-act="handoff">Hand off</button>' : '<button class="btn light" data-act="take">I’ve got him</button>'}</div>
+      ${mine ? '<button class="btn" data-act="handoff">Hand off</button>' : '<button class="btn primary" data-act="take">I’ve got him</button>'}</div>
   </section>`;
 }
 
@@ -166,7 +159,7 @@ const GUIDE = [
 function duncan(now) {
   const s = st.settings, a = L.age(s.birthday, now), w = chartWidth();
   const g = [...st.growth].sort((x, y) => y.at - x.at);
-  return `<div class="profile">${face('calm')}<div><h1>Duncan von Bubbles</h1><p class="lede">Rottweiler, ${a.weeks} weeks${a.extra ? ` and ${a.extra} day${a.extra === 1 ? '' : 's'}` : ''} old</p></div></div>
+  return `<div class="profile">${portrait}<div><h1>Duncan von Bubbles</h1><p class="lede">Rottweiler, ${a.weeks} weeks${a.extra ? ` and ${a.extra} day${a.extra === 1 ? '' : 's'}` : ''} old</p></div></div>
   <section class="card"><div class="cardhead"><h2>Growth</h2><button class="btn" data-act="growth">Add</button></div>
     ${g.length ? `${g.some((r) => r.weight != null) ? `<h3>Weight, pounds</h3>${growthLine(g, 'weight', 'lb', w)}` : ''}${g.some((r) => r.length != null) ? `<h3>Length, inches</h3>${growthLine(g, 'length', 'in', w)}` : ''}
       <details class="table" id="t-growth"><summary>All measurements</summary><ul class="feed">${g.map((r) => `<li><button class="row" data-act="growth" data-id="${esc(r.id)}"><span class="grow">${new Date(r.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span><b>${[r.weight != null && `${r.weight} lb`, r.length != null && `${r.length} in`].filter(Boolean).join(', ')}</b></button></li>`).join('')}</ul></details>`
@@ -178,13 +171,13 @@ function duncan(now) {
 }
 
 // ---------- gates ----------
-const loginView = () => `<div class="gate">${face('calm')}<h1>Good dog, Duncan</h1><p class="lede">Sign in with the family account. You only do this once on each phone.</p>
+const loginView = () => `<div class="gate">${portrait}<h1>Good dog, Duncan</h1><p class="lede">Sign in with the family account. You only do this once on each phone.</p>
   <form id="login"><label>Email<input name="email" type="email" autocomplete="username" required></label>
   <label>Password<input name="pw" type="password" autocomplete="current-password" required></label>
   <p class="err" role="alert"></p><button class="btn primary wide">Sign in</button></form></div>`;
-const setupView = () => `<div class="gate">${face('calm')}<h1>Who’s raising Duncan?</h1><p class="lede">These names show on turns and logs. You can change them later.</p>
+const setupView = () => `<div class="gate">${portrait}<h1>Who’s raising Duncan?</h1><p class="lede">These names show on turns and logs. You can change them later.</p>
   <form id="setup">${[1, 2, 3].map((i) => `<label>Person ${i}<input name="p${i}" maxlength="14" autocomplete="off" ${i === 1 ? 'required' : ''}></label>`).join('')}<button class="btn primary wide">Continue</button></form></div>`;
-const whoView = () => `<div class="gate">${face('calm')}<h1>Whose phone is this?</h1><p class="lede">Anything logged here will carry this name.</p>${people().map((p) => `<button class="btn wide" data-act="iam" data-id="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>`;
+const whoView = () => `<div class="gate">${portrait}<h1>Whose phone is this?</h1><p class="lede">Anything logged here will carry this name.</p>${people().map((p) => `<button class="btn wide" data-act="iam" data-id="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>`;
 
 let gate = null;
 function render() {
@@ -197,7 +190,7 @@ function render() {
   b.textContent = msg;
   b.hidden = !msg || !!g;
   if (g) {
-    if (g !== gate || g === 'who') main.innerHTML = { load: `<div class="gate">${face('sleep')}<p class="lede">Loading…</p></div>`, login: loginView(), setup: setupView(), who: whoView() }[g];
+    if (g !== gate || g === 'who') main.innerHTML = { load: `<div class="gate">${portrait}<p class="lede">Loading…</p></div>`, login: loginView(), setup: setupView(), who: whoView() }[g];
     gate = g;
     return;
   }
@@ -230,9 +223,9 @@ function save(types, at, place, by) {
     return id;
   });
   const undo = () => ids.forEach((id) => store.remove('events', id));
-  const what = types.length > 1 ? 'Pee and poop' : TYPES[types[0]].label;
+  const what = types.length > 1 ? 'Pee and poop' : { wake: 'Wake-up', play: 'Playtime' }[types[0]] || TYPES[types[0]].label;
   let msg = `<b>${what} logged for ${L.fmtTime(at)}.</b>`, tone = '';
-  if (place === 'outside') { msg += ' Good boy! Treat within 2 to 3 seconds, before you go back in.'; tone = 'good'; }
+  if (place === 'outside') { msg += ' Good dog, Duncan! Treat within 2 to 3 seconds, before you go back in.'; tone = 'good'; }
   if (place === 'house') msg += ' No scolding. Carry him out to finish, then use the enzymatic cleaner.';
   if (types[0] === 'out') msg = '<b>Logged.</b> Keep him close and try again in 15 minutes.';
   if (types[0] === 'eat') {

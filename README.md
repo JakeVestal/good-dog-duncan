@@ -51,5 +51,6 @@ Hours, mealtimes, bedtime and turn times are under **Duncan > Settings**. Raise 
 | `docs/js/logic.js` | Countdown, turns, routine and statistics. Tested by `npm test` |
 | `docs/js/store.js` | Firebase sync, or this-browser-only storage |
 | `docs/js/app.js`, `charts.js` | Screens and charts |
+| `art/` | Original storybook scenes and the script that paints them |
 | `docs/sw.js` | Opens the app without a signal |
 | `docs/vendor/firebase` | Firebase 13.5.1 browser library, copied in so the app works offline |
