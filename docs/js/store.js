@@ -56,7 +56,7 @@ async function cloudStore(onChange, onError) {
     import('../vendor/firebase/firebase-auth.js'),
     import('../vendor/firebase/firebase-firestore.js'),
   ]);
-  const app = A.initializeApp(firebaseConfig || { apiKey: 'demo', projectId: 'demo-duncan' });
+  const app = A.initializeApp(emulator ? { apiKey: 'demo', projectId: 'demo-duncan' } : firebaseConfig);
   // No popup support is loaded: email and password is the only sign-in that
   // works reliably inside an installed iPhone web app.
   const auth = U.initializeAuth(app, { persistence: [U.indexedDBLocalPersistence, U.browserLocalPersistence] });
